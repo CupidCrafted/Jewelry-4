@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temis Jewelry | The Royal Collection</title>
+    <style>
+        body {
+            background-color: #F7F3F0; /* Almond Pearl */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            color: #1C1C1C; /* Deep Obsidian */
+        }
+
+        /* Particle Canvas */
+        #dust-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #text-container {
+            text-align: center;
+            max-width: 85%;
+            z-index: 10;
+        }
+
+        #display-text {
+            font-size: 2.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            line-height: 1.5;
+            min-height: 3em;
+        }
+
+        .highlight {
+            color: #C5A059; /* Champagne Gold */
+            font-style: italic;
+            text-shadow: 0 0 15px rgba(197, 160, 89, 0.4);
+        }
+
+        .cursor {
+            border-right: 2px solid #C5A059;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: #C5A059; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="dust-canvas"></canvas>
+
+<div id="text-container">
+    <h1 id="display-text" class="cursor"></h1>
+</div>
+
+<script>
+    // --- TYPEWRITER LOGIC ---
+    const sequences = [
+        "ARE YOU READY?",
+        "WE ALL HAVE OUR PRINCESS.",
+        "THE ONE STORY THAT DEFINED US.",
+        "INTRODUCING...",
+        "THE <span class='highlight'>ROYAL COLLECTION</span>",
+        "11 TALES.",
+        "11 <span class='highlight'>QUOTES</span> WRITTEN FOR YOU.",
+        "COMING SOON."
+    ];
+
+    const displayElement = document.getElementById("display-text");
+    let sequenceIndex = 0;
+
+    function typeWriter(text, i, callback) {
+        if (i < text.length) {
+            if (text.charAt(i) === '<') {
+                let tagEnd = text.indexOf('>', i);
+                displayElement.innerHTML = text.substring(0, tagEnd + 1);
+                i = tagEnd + 1;
+            } else {
+                displayElement.innerHTML = text.substring(0, i + 1);
+                i++;
+            }
+            setTimeout(() => typeWriter(text, i, callback), 70); 
+        } else {
+            setTimeout(callback, 2200); 
+        }
+    }
+
+    function startSequence() {
+        if (sequenceIndex < sequences.length) {
+            displayElement.innerHTML = "";
+            typeWriter(sequences[sequenceIndex], 0, () => {
+                sequenceIndex++;
+                startSequence();
+            });
+        } else {
+            sequenceIndex = 0;
+            setTimeout(startSequence, 1000);
+        }
+    }
+
+    // --- GOLD DUST LOGIC ---
+    const canvas = document.getElementById("dust-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedY = Math.random() * -0.5 - 0.2;
+            this.opacity = Math.random() * 0.5 + 0.2;
+        }
+        update() {
+            this.y += this.speedY;
+            if (this.y < 0) this.y = canvas.height;
+        }
+        draw() {
+            ctx.fillStyle = `rgba(197, 160, 89, ${this.opacity})`;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function init() {
+        for (let i = 0; i < 60; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    init();
+    animate();
+    window.onload = startSequence;
+</script>
+
+</body>
+</html>
